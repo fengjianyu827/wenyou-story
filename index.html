@@ -331,6 +331,16 @@
       color: #e9f7f3;
     }
 
+    .story-pager {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .story-pager span { color: var(--muted); font-size: .76rem; }
+    .story-pager .btn { min-height: 38px; padding: 8px 14px; }
+
     .choice-label { margin-top: 34px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; letter-spacing: .14em; }
     .choices { display: grid; gap: 11px; margin-top: 16px; }
     .choice {
@@ -367,16 +377,85 @@
     .ending p { margin: 18px auto 0; max-width: 600px; color: var(--muted); line-height: 1.9; }
 
     @media (max-width: 760px) {
-      .app { width: min(100% - 22px, 1120px); padding-top: 12px; }
-      .cover { padding-top: 64px; }
-      .page-head { align-items: start; flex-direction: column; }
-      .page-head p { text-align: left; }
-      .character-grid, .region-grid { grid-template-columns: 1fr; }
-      .character-card, .region-card { min-height: 230px; }
-      .game-topbar { align-items: flex-start; }
-      .story-card { margin-top: 18px; }
-      .choice { grid-template-columns: 28px 1fr; }
+      html, body { height: 100%; overflow: hidden; }
+      .app { width: min(100% - 18px, 1120px); height: 100dvh; min-height: 0; padding: 8px 0; }
+      .screen.active { height: 100%; min-height: 0; }
+      .cover { height: 100%; min-height: 0; place-items: center; padding: 12px 0; }
+      .cover-inner { max-width: 96%; }
+      .seal { width: 56px; height: 56px; margin-bottom: 16px; border-radius: 13px; }
+      h1 { font-size: clamp(2rem, 11vw, 3.1rem); }
+      .subtitle { margin-top: 10px; font-size: clamp(.75rem, 3.3vw, .95rem); }
+      .cover-copy { margin-top: 20px; font-size: clamp(.78rem, 3.3vw, .92rem); line-height: 1.75; }
+      .actions { margin-top: 22px; }
+      .page-head { align-items: start; flex-direction: column; gap: 5px; padding: 8px 0 10px; flex: 0 0 auto; }
+      .page-head h2 { margin-top: 2px; font-size: clamp(1.35rem, 6vw, 1.8rem); }
+      .page-head p { text-align: left; line-height: 1.45; font-size: .75rem; }
+      #characters.active, #regions.active { display: flex; flex-direction: column; }
+      .character-grid, .region-grid {
+        display: flex;
+        flex: 1 1 auto;
+        min-height: 0;
+        gap: 10px;
+        margin-top: 10px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+      }
+      .character-grid::-webkit-scrollbar, .region-grid::-webkit-scrollbar { display: none; }
+      .character-card, .region-card {
+        flex: 0 0 83%;
+        min-height: 0;
+        height: 100%;
+        padding: 18px;
+        scroll-snap-align: center;
+      }
+      .character-mark { font-size: 2.8rem; }
+      .character-card h3, .region-card h3 { margin-top: 20px; font-size: 1.18rem; }
+      .character-card p, .region-card p { margin-top: 10px; line-height: 1.55; font-size: .82rem; }
+      #characters > .actions { flex: 0 0 auto; margin-top: 10px; }
+      .notice { flex: 0 0 auto; min-height: 18px; margin-top: 5px; font-size: .74rem; }
+      #game.active { display: block; }
+      .game-shell { height: 100%; min-height: 0; display: flex; flex-direction: column; }
+      .game-topbar { flex: 0 0 auto; align-items: center; padding: 5px 0 7px; font-size: .72rem; }
+      .top-actions { gap: 7px; }
+      .icon-btn { padding: 5px 2px; font-size: .7rem; }
+      .status { flex: 0 0 auto; flex-wrap: nowrap; gap: 5px; padding: 6px 0; overflow-x: auto; scrollbar-width: none; }
+      .status::-webkit-scrollbar { display: none; }
+      .status span { flex: 0 0 auto; padding: 3px 6px; font-size: .64rem; }
+      .progress-track { flex: 0 0 2px; }
+      .story-card {
+        flex: 1 1 auto;
+        min-height: 0;
+        margin-top: 7px;
+        padding: 13px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .chapter-line { flex: 0 0 auto; font-size: .64rem; letter-spacing: .12em; }
+      .story-title { flex: 0 0 auto; margin-top: 5px; font-size: clamp(1.25rem, 6vw, 1.65rem); }
+      .story-text {
+        flex: 1 1 auto;
+        min-height: 0;
+        margin-top: 10px;
+        overflow: hidden;
+        font-size: clamp(.78rem, 3.6vw, .92rem);
+        line-height: 1.72;
+      }
+      .story-text p + p { margin-top: 0; }
+      .story-text blockquote { margin: 3px 0; padding: 5px 0 5px 12px; }
+      .story-pager { display: flex; flex: 0 0 auto; margin-top: 7px; }
+      .story-pager .btn { min-height: 34px; padding: 6px 12px; font-size: .75rem; }
+      .choice-label { flex: 0 0 auto; margin-top: 7px; padding-top: 7px; font-size: .67rem; }
+      .choices { flex: 0 0 auto; gap: 5px; margin-top: 6px; }
+      .choice { grid-template-columns: 22px 1fr; gap: 7px; min-height: 36px; padding: 7px 9px; font-size: clamp(.72rem, 3.25vw, .84rem); line-height: 1.35; }
       .choice-arrow { display: none; }
+      .ending { padding: 4px 0 0; }
+      .ending-mark { font-size: 1.5rem; }
+      .ending p { margin-top: 6px; line-height: 1.45; font-size: .72rem; }
+      .ending .actions { margin-top: 8px; }
+      .ending .btn { min-height: 34px; padding: 6px 10px; font-size: .72rem; }
     }
   </style>
 </head>
@@ -475,6 +554,11 @@
           <div id="chapter-line" class="chapter-line"></div>
           <h2 id="story-title" class="story-title"></h2>
           <div id="story-text" class="story-text"></div>
+          <div id="story-pager" class="story-pager" aria-label="剧情翻页">
+            <button id="story-prev" class="btn ghost" type="button">上一段</button>
+            <span id="story-page">1 / 1</span>
+            <button id="story-next" class="btn" type="button">下一段</button>
+          </div>
           <div id="choice-label" class="choice-label">请选择</div>
           <div id="choices" class="choices"></div>
         </article>
@@ -509,6 +593,8 @@
     });
 
     let state = baseState();
+    let storyPage = 0;
+    let activeStoryLines = [];
 
     const $ = (id) => document.getElementById(id);
     const screens = [...document.querySelectorAll(".screen")];
@@ -529,6 +615,31 @@
         if (line.startsWith("“") || line.startsWith("「")) return `<blockquote>${line}</blockquote>`;
         return `<p>${line}</p>`;
       }).join("");
+    }
+
+    function isPhoneLayout() {
+      return window.matchMedia("(max-width: 760px)").matches;
+    }
+
+    function renderStoryPage() {
+      if (!activeStoryLines.length) return;
+      const phone = isPhoneLayout();
+      if (!phone) {
+        $("story-text").innerHTML = textHtml(activeStoryLines);
+        $("story-pager").style.display = "none";
+        $("choice-label").style.display = "";
+        $("choices").style.display = "grid";
+        return;
+      }
+      storyPage = Math.max(0, Math.min(storyPage, activeStoryLines.length - 1));
+      $("story-text").innerHTML = textHtml([activeStoryLines[storyPage]]);
+      $("story-pager").style.display = "flex";
+      $("story-page").textContent = `${storyPage + 1} / ${activeStoryLines.length}`;
+      $("story-prev").disabled = storyPage === 0;
+      $("story-next").hidden = storyPage === activeStoryLines.length - 1;
+      const finishedReading = storyPage === activeStoryLines.length - 1;
+      $("choice-label").style.display = finishedReading ? "" : "none";
+      $("choices").style.display = finishedReading ? "grid" : "none";
     }
 
     const nodes = {
@@ -899,7 +1010,8 @@
       const choices = typeof node.choices === "function" ? node.choices(state) : node.choices;
       $("chapter-line").textContent = node.chapter;
       $("story-title").textContent = node.title;
-      $("story-text").innerHTML = textHtml(lines);
+      activeStoryLines = lines;
+      storyPage = 0;
       $("progress").style.width = `${Math.min(100, (node.step / 12) * 100)}%`;
       $("choice-label").textContent = choices.length ? `第 ${node.step} 次选择` : "本段故事已完成";
       $("choices").innerHTML = "";
@@ -920,6 +1032,7 @@
         $("ending-restart").addEventListener("click", restart);
         $("ending-regions").addEventListener("click", () => showScreen("regions"));
       }
+      renderStoryPage();
       updateStatus();
       save();
       showScreen("game");
@@ -951,6 +1064,15 @@
     $("character-next").addEventListener("click", () => showScreen("regions"));
     $("back-btn").addEventListener("click", goBack);
     $("restart-btn").addEventListener("click", restart);
+    $("story-prev").addEventListener("click", () => {
+      if (storyPage > 0) storyPage -= 1;
+      renderStoryPage();
+    });
+    $("story-next").addEventListener("click", () => {
+      if (storyPage < activeStoryLines.length - 1) storyPage += 1;
+      renderStoryPage();
+    });
+    window.matchMedia("(max-width: 760px)").addEventListener("change", renderStoryPage);
 
     document.querySelectorAll("[data-region]").forEach(btn => {
       btn.addEventListener("click", () => {
