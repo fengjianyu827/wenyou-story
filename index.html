@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#050505">
+  <title>故事档案 · 互动叙事</title>
+  <style>
+    :root {
+      --ink: #eef2f7;
+      --muted: #9aa7b8;
+      --deep: #050505;
+      --panel: rgba(12, 12, 12, .94);
+      --panel-soft: rgba(22, 22, 22, .82);
+      --line: rgba(203, 213, 225, .16);
+      --jade: #a8b4c5;
+      --jade-strong: #f1f5f9;
+      --danger: #d17b79;
+      --gold: #c9ad72;
+      --shadow: 0 24px 80px rgba(0, 0, 0, .42);
+    }
+
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--deep); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      background: #050505;
+      overflow-x: hidden;
+      transition: background .5s ease, color .5s ease;
+    }
+
+    body.ancient-mode {
+      --ink: #e8e8e8;
+      --muted: #999da2;
+      --deep: #050505;
+      --panel: rgba(10, 10, 10, .94);
+      --panel-soft: rgba(24, 24, 24, .82);
+      --line: rgba(200, 204, 210, .18);
+      --jade: #aeb4bb;
+      --jade-strong: #d8dce1;
+      --gold: #b9bec5;
+      font-family: "Noto Serif SC", "Songti SC", SimSun, serif;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(180, 186, 194, .08), transparent 25rem),
+        #050505;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::before {
+      width: 26rem;
+      height: 26rem;
+      border-radius: 42%;
+      right: -10rem;
+      top: -11rem;
+      background: radial-gradient(circle, rgba(255, 255, 255, .06), transparent 68%);
+      transform: rotate(20deg);
+    }
+
+    body::after {
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.013) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.01) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: linear-gradient(to bottom, black, transparent 70%);
+    }
+
+    body.ancient-mode::before {
+      width: 34rem;
+      height: 34rem;
+      border-radius: 50%;
+      left: 50%;
+      right: auto;
+      top: -25rem;
+      transform: translateX(-50%);
+      background: transparent;
+      border: 1px solid rgba(199, 204, 211, .2);
+      border-color: rgba(199, 204, 211, .2);
+      box-shadow: 0 0 110px rgba(180, 186, 194, .07);
+    }
+
+    body.ancient-mode::after {
+      background-image:
+        linear-gradient(30deg, rgba(205,210,216,.022) 12%, transparent 12.5%, transparent 87%, rgba(205,210,216,.022) 87.5%),
+        linear-gradient(150deg, rgba(205,210,216,.022) 12%, transparent 12.5%, transparent 87%, rgba(205,210,216,.022) 87.5%);
+      background-size: 54px 94px;
+    }
+
+    button { font: inherit; }
+    button:focus-visible { outline: 2px solid var(--jade-strong); outline-offset: 3px; }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 28px 0 44px;
+    }
+
+    .screen { display: none; animation: rise .55s ease both; }
+    .screen.active { display: block; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      color: var(--jade);
+      letter-spacing: .28em;
+      font-size: .75rem;
+      text-transform: uppercase;
+    }
+
+    .cover {
+      min-height: auto;
+      display: grid;
+      place-items: start center;
+      padding: clamp(76px, 9vh, 112px) 0 72px;
+      text-align: center;
+    }
+
+    .cover-inner { max-width: 760px; }
+    .seal {
+      width: 76px;
+      height: 76px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 26px;
+      color: #e6edf6;
+      border: 1px solid rgba(203, 213, 225, .25);
+      border-radius: 18px;
+      background: #0c0c0c;
+      box-shadow: 0 15px 40px rgba(0,0,0,.18);
+    }
+    .seal span { font-family: "Microsoft YaHei", sans-serif; font-size: 1.15rem; letter-spacing: .04em; }
+
+    h1, h2, h3, p { margin: 0; }
+    h1 {
+      font-weight: 400;
+      letter-spacing: .18em;
+      font-size: clamp(2.6rem, 8vw, 5.4rem);
+      line-height: 1.1;
+      text-shadow: 0 0 44px rgba(146, 220, 202, .16);
+    }
+    .subtitle {
+      margin-top: 14px;
+      color: var(--muted);
+      letter-spacing: .22em;
+    }
+    .cover-copy {
+      max-width: 580px;
+      margin: 34px auto 0;
+      color: #bdc6d2;
+      line-height: 2;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 38px;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.035);
+      color: var(--ink);
+      padding: 12px 22px;
+      min-height: 46px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: border-color .2s ease, background .2s ease, transform .2s ease;
+    }
+    .btn:hover { border-color: rgba(166, 225, 211, .55); background: rgba(126, 207, 188, .08); transform: translateY(-1px); }
+    .btn.primary { color: #04110f; background: var(--jade-strong); border-color: var(--jade-strong); }
+    .btn.primary:hover { background: #dcfff6; }
+    .btn.ghost { color: var(--muted); }
+    .btn[hidden] { display: none; }
+
+    .page-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 28px 0 30px;
+      border-bottom: 1px solid var(--line);
+    }
+    .page-head h2 { margin-top: 8px; font-size: clamp(1.8rem, 5vw, 3rem); font-weight: 400; letter-spacing: .1em; }
+    .page-head p { color: var(--muted); line-height: 1.8; max-width: 510px; text-align: right; }
+
+    .character-grid,
+    .region-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 28px;
+    }
+
+    .character-card,
+    .region-card {
+      position: relative;
+      min-height: 310px;
+      padding: 26px;
+      border: 1px solid var(--line);
+      background: linear-gradient(160deg, #171717, #090909 78%);
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform .25s ease, border-color .25s ease, background .25s ease;
+    }
+    .character-card:hover:not(:disabled), .region-card:hover:not(:disabled) { transform: translateY(-4px); border-color: rgba(165, 226, 211, .55); }
+    .character-card.selected { border-color: #aab0b8; background: linear-gradient(160deg, #222, #090909 78%); }
+    .character-card:disabled { cursor: not-allowed; opacity: .46; }
+    .character-card::after,
+    .region-card::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border: 1px solid rgba(178, 229, 217, .12);
+      border-radius: 50%;
+      right: -86px;
+      bottom: -86px;
+    }
+
+    .character-mark { font-size: 4rem; color: rgba(211, 220, 232, .16); line-height: 1; }
+    .character-card h3, .region-card h3 { margin-top: 44px; font-weight: 400; letter-spacing: .12em; font-size: 1.45rem; }
+    .character-card p, .region-card p { margin-top: 15px; color: var(--muted); line-height: 1.8; }
+    .tags { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 18px; }
+    .tag { padding: 5px 9px; color: #bfddd5; border: 1px solid var(--line); font-size: .75rem; }
+    .state-label { position: absolute; top: 20px; right: 20px; color: var(--gold); font-size: .78rem; }
+
+    .region-card { min-height: 280px; }
+    .region-card.lake { background: radial-gradient(circle at 70% 15%, rgba(110, 204, 198, .14), transparent 35%), linear-gradient(160deg, #153b3d, #061113 78%); }
+    .region-card.cave { background: radial-gradient(circle at 70% 15%, rgba(190, 147, 96, .10), transparent 35%), linear-gradient(160deg, #29241f, #0c0b0a 78%); }
+    .region-card.forest { background: radial-gradient(circle at 70% 15%, rgba(119, 169, 91, .12), transparent 35%), linear-gradient(160deg, #1d3527, #090f0b 78%); }
+
+    body.ancient-mode .btn.primary { color: #0b0b0b; background: var(--jade-strong); border-color: var(--jade-strong); }
+    body.ancient-mode .btn.primary:hover { background: #f0f1f3; }
+    body.ancient-mode .region-card {
+      background: radial-gradient(circle at 75% 12%, rgba(190,196,204,.08), transparent 36%), linear-gradient(155deg, #191919, #070707 80%);
+    }
+    body.ancient-mode .region-card.lake {
+      background: radial-gradient(circle at 74% 12%, rgba(204,209,215,.1), transparent 34%), linear-gradient(155deg, #1d1d1d, #070707 80%);
+    }
+    body.ancient-mode .region-card.cave,
+    body.ancient-mode .region-card.forest { filter: saturate(.55); }
+    body.ancient-mode .tag,
+    body.ancient-mode .status span { color: #b9bdc3; border-color: rgba(200,205,212,.18); }
+    body.ancient-mode .state-label,
+    body.ancient-mode .status .route { color: #c6cad0; border-color: rgba(205,210,216,.25); }
+    body.ancient-mode .story-card {
+      background:
+        linear-gradient(rgba(10,10,10,.95), rgba(10,10,10,.95)),
+        repeating-linear-gradient(90deg, transparent 0 47px, rgba(205,210,216,.035) 48px);
+      border-color: rgba(200, 205, 212, .2);
+      box-shadow: 0 26px 90px rgba(0,0,0,.56), inset 0 1px rgba(238,240,243,.035);
+    }
+    body.ancient-mode .story-text { color: #d9dadd; }
+    body.ancient-mode .choice:hover { background: rgba(188, 194, 202, .07); border-color: rgba(201, 206, 213, .42); }
+
+    .game-shell { max-width: 920px; margin: 0 auto; }
+    .game-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0 18px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line);
+    }
+    .game-topbar .brand { color: var(--ink); letter-spacing: .12em; }
+    .top-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .icon-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 4px;
+      cursor: pointer;
+    }
+    .icon-btn:hover { color: var(--ink); }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      padding: 18px 0;
+    }
+    .status span {
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      color: #bbd1cc;
+      font-size: .78rem;
+    }
+    .status .route { border-color: rgba(215,191,131,.32); color: var(--gold); }
+
+    .progress-track { height: 2px; background: rgba(255,255,255,.07); }
+    .progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--jade), var(--gold)); transition: width .5s ease; }
+
+    .story-card {
+      margin-top: 28px;
+      padding: clamp(24px, 6vw, 54px);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+    .chapter-line { color: var(--jade); font-size: .78rem; letter-spacing: .22em; }
+    .story-title { margin-top: 11px; font-size: clamp(1.65rem, 4vw, 2.45rem); font-weight: 400; letter-spacing: .08em; }
+    .story-text { margin-top: 28px; color: #d9e7e3; font-size: 1.04rem; line-height: 2.05; }
+    .story-text p + p { margin-top: 15px; }
+    .story-text blockquote {
+      margin: 22px 0;
+      padding: 12px 0 12px 20px;
+      border-left: 2px solid rgba(141,216,197,.55);
+      color: #e9f7f3;
+    }
+
+    .choice-label { margin-top: 34px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; letter-spacing: .14em; }
+    .choices { display: grid; gap: 11px; margin-top: 16px; }
+    .choice {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 34px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.025);
+      color: var(--ink);
+      text-align: left;
+      padding: 15px 17px;
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease, transform .2s ease;
+    }
+    .choice:hover { background: rgba(116, 200, 181, .075); border-color: rgba(157, 222, 206, .45); transform: translateX(3px); }
+    .choice-key { color: var(--gold); }
+    .choice-arrow { color: var(--muted); }
+    .choice:disabled { opacity: .38; cursor: not-allowed; transform: none; }
+
+    .notice {
+      min-height: 24px;
+      margin-top: 14px;
+      color: var(--gold);
+      text-align: center;
+    }
+
+    .ending {
+      text-align: center;
+      padding: 34px 0 10px;
+    }
+    .ending-mark { font-size: 2.5rem; color: var(--jade); }
+    .ending p { margin: 18px auto 0; max-width: 600px; color: var(--muted); line-height: 1.9; }
+
+    @media (max-width: 760px) {
+      .app { width: min(100% - 22px, 1120px); padding-top: 12px; }
+      .cover { padding-top: 64px; }
+      .page-head { align-items: start; flex-direction: column; }
+      .page-head p { text-align: left; }
+      .character-grid, .region-grid { grid-template-columns: 1fr; }
+      .character-card, .region-card { min-height: 230px; }
+      .game-topbar { align-items: flex-start; }
+      .story-card { margin-top: 18px; }
+      .choice { grid-template-columns: 28px 1fr; }
+      .choice-arrow { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section id="cover" class="screen active cover" aria-labelledby="cover-title">
+      <div class="cover-inner">
+        <div class="seal" aria-hidden="true"><span>STORY</span></div>
+        <div class="eyebrow">互动故事合集</div>
+        <h1 id="cover-title">故事档案</h1>
+        <p class="subtitle">选择角色，进入不同的世界</p>
+        <p class="cover-copy">每个角色拥有独立的时代、画面与故事。你作出的选择会被记录，并改变人物关系、后续事件与最终结局。</p>
+        <div class="actions">
+          <button id="start-btn" class="btn primary" type="button">开始游戏</button>
+          <button id="continue-btn" class="btn" type="button" hidden>继续上次进度</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="characters" class="screen" aria-labelledby="character-title">
+      <header class="page-head">
+        <div>
+          <div class="eyebrow">第一步</div>
+          <h2 id="character-title">选择角色</h2>
+        </div>
+        <p>目前开放叶清寒视角。其他角色将在后续故事中解锁。</p>
+      </header>
+      <div class="character-grid">
+        <button class="character-card selected" data-character="叶清寒" type="button" aria-pressed="true">
+          <span class="state-label">可选择</span>
+          <div class="character-mark">寒</div>
+          <h3>叶清寒</h3>
+          <p>问剑宗大师兄。剑术卓绝，性情冷淡，不轻易显露心绪。</p>
+          <div class="tags"><span class="tag">高冷</span><span class="tag">貌美</span><span class="tag">断水</span></div>
+        </button>
+        <button class="character-card" type="button" disabled>
+          <span class="state-label">待定</span>
+          <div class="character-mark">？</div>
+          <h3>待定角色</h3>
+          <p>新的视角尚未开放。</p>
+        </button>
+        <button class="character-card" type="button" disabled>
+          <span class="state-label">待定</span>
+          <div class="character-mark">？</div>
+          <h3>待定角色</h3>
+          <p>新的视角尚未开放。</p>
+        </button>
+      </div>
+      <div class="actions"><button id="character-next" class="btn primary" type="button">以叶清寒开始</button></div>
+    </section>
+
+    <section id="regions" class="screen" aria-labelledby="region-title">
+      <header class="page-head">
+        <div>
+          <div class="eyebrow">第二步</div>
+          <h2 id="region-title">选择去向</h2>
+        </div>
+        <p>三个区域都属于同一座幻境。当前版本已开放沉月湖。</p>
+      </header>
+      <div class="region-grid">
+        <button class="region-card lake" data-region="lake" type="button">
+          <span class="state-label">已开放</span>
+          <div class="character-mark">水</div>
+          <h3>湖边 · 沉月湖</h3>
+          <p>无风的湖面传来少年求救声。湖下，有一位故人等待了十八年。</p>
+          <div class="tags"><span class="tag">触手水怪</span><span class="tag">故人重逢</span><span class="tag">四条路线</span></div>
+        </button>
+        <button class="region-card cave" data-region="cave" type="button">
+          <span class="state-label">待完善</span>
+          <div class="character-mark">机</div>
+          <h3>洞穴 · 千机墓</h3>
+          <p>石门、毒箭和不断重置的迷宫，正在黑暗中等待闯入者。</p>
+        </button>
+        <button class="region-card forest" data-region="forest" type="button">
+          <span class="state-label">待完善</span>
+          <div class="character-mark">森</div>
+          <h3>丛林 · 眠骨森</h3>
+          <p>藤精与白色巨蛇互相指认，林中没有任何一方完全可信。</p>
+        </button>
+      </div>
+      <p id="region-notice" class="notice" aria-live="polite"></p>
+    </section>
+
+    <section id="game" class="screen" aria-labelledby="story-title">
+      <div class="game-shell">
+        <header class="game-topbar">
+          <span class="brand">问剑照骨 · 沉月湖</span>
+          <div class="top-actions">
+            <button id="back-btn" class="icon-btn" type="button">返回上一步</button>
+            <button id="restart-btn" class="icon-btn" type="button">重新开始</button>
+          </div>
+        </header>
+        <div id="status" class="status" aria-label="当前状态"></div>
+        <div class="progress-track" aria-hidden="true"><div id="progress" class="progress-fill"></div></div>
+        <article class="story-card" aria-live="polite">
+          <div id="chapter-line" class="chapter-line"></div>
+          <h2 id="story-title" class="story-title"></h2>
+          <div id="story-text" class="story-text"></div>
+          <div id="choice-label" class="choice-label">请选择</div>
+          <div id="choices" class="choices"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SAVE_KEY = "wenyou-chenyue-save-v1";
+    const baseState = () => ({
+      character: "叶清寒",
+      node: "lake_open",
+      history: [],
+      choiceNo: 1,
+      firstChoice: "",
+      encounter: "",
+      thirdChoice: "",
+      fourthChoice: "",
+      route: "",
+      subRoute: "",
+      routeEnding: "",
+      injured: false,
+      fire: false,
+      bound: false,
+      weapon: true,
+      trust: 0,
+      clue: false,
+      sectChoice: "",
+      truthChoice: "",
+      finalDecision: "",
+      endingName: ""
+    });
+
+    let state = baseState();
+
+    const $ = (id) => document.getElementById(id);
+    const screens = [...document.querySelectorAll(".screen")];
+
+    function showScreen(id) {
+      screens.forEach(el => el.classList.toggle("active", el.id === id));
+      document.body.classList.toggle("ancient-mode", id === "regions" || id === "game");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function save() {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      $("continue-btn").hidden = false;
+    }
+
+    function textHtml(lines) {
+      return lines.map(line => {
+        if (line.startsWith("“") || line.startsWith("「")) return `<blockquote>${line}</blockquote>`;
+        return `<p>${line}</p>`;
+      }).join("");
+    }
+
+    const nodes = {
+      lake_open: {
+        step: 1,
+        chapter: "湖边篇 · 开场",
+        title: "沉月湖",
+        text: () => [
+          "叶清寒穿过白雾，来到一片寂静的湖边。这里没有风，湖面却不断泛起波纹。湖水中央立着一棵枯树，枯死的枝头挂满银色铃铛。",
+          "叶清寒腰间忽然传来一声轻响。他低头看去，发现腰间不知何时多了一枚陈旧的银铃。",
+          "湖中随即传来一个十七八岁少年的声音。",
+          "“救救我……水下面有东西……”",
+          "师尊曾经警告过他：幻境中的一切皆是虚假，无论听见谁呼救，都不可相信。"
+        ],
+        choices: [
+          { label: "立刻下水救人", act: s => { s.firstChoice = "rescue"; s.trust += 1; s.node = "tentacles"; } },
+          { label: "用剑气攻击声音传来的地方", act: s => { s.firstChoice = "attack"; s.trust -= 1; s.node = "tentacles"; } },
+          { label: "先观察湖边的痕迹", act: s => { s.firstChoice = "observe"; s.clue = true; s.node = "tentacles"; } }
+        ]
+      },
+      tentacles: {
+        step: 2,
+        chapter: "第二次选择",
+        title: "触手袭击",
+        text: s => {
+          const lead = s.firstChoice === "rescue"
+            ? "叶清寒刚踏入湖中，少年便停止挣扎。数条银蓝色触手破水而出，缠住他的脚踝。少年消失前轻声说道：大师兄，你果然还是会来救我。"
+            : s.firstChoice === "attack"
+              ? "剑气劈开湖面，透明少年捂住肩膀沉入水中。下一刻，触手从叶清寒身后的浅水中冲出。那道声音带着压抑的恨意：十八年过去，你比以前更狠心了。"
+              : "泥地上的脚印只有去路，没有归路。古旧令牌上只剩一个模糊的“谢”字。叶清寒刚问出“你为何知道我是大师兄”，脚下便传来一声低笑。";
+          return [lead, "十几条触手缠住他的手腕、腰身和脚踝，没有刺伤他，只是不停将他往湖中拖。"];
+        },
+        choices: [
+          { label: "挥剑斩断触手", act: s => { s.encounter = "cut"; s.injured = true; s.weapon = true; s.trust -= 1; s.node = "meet"; } },
+          { label: "用寒气冻住湖面", act: s => { s.encounter = "freeze"; s.fire = true; s.weapon = true; s.node = "meet"; } },
+          { label: "暂时不反抗", act: s => { s.encounter = "wait"; s.bound = true; s.weapon = false; s.trust += 1; s.node = "meet"; } }
+        ]
+      },
+      meet: {
+        step: 3,
+        chapter: "湖底 · 故人重逢",
+        title: "十八年",
+        text: s => {
+          if (s.encounter === "cut") return [
+            "叶清寒被拖入湖底，后背重重撞上残破石阶。肩背伤势阵阵作痛，断水却始终没有离手。一层淡蓝色光芒将他包围，使他能够在水下呼吸。",
+            "一道身影从湖底宫殿中游出。他上半身与人类无异，银蓝色长发散在水中，下半身却连接着数条巨大的触手。被断水斩开的伤口正在快速愈合。",
+            "“十八年了。大师兄见到我的第一件事，果然还是拔剑。”",
+            "叶清寒以剑支撑身体，冷声问：你是谁？"
+          ];
+          if (s.encounter === "freeze") return [
+            "淡蓝色屏障隔开湖水，叶清寒得以呼吸。可侵入经脉的火息并未消失，寒霜灵力与地火妖力不断冲撞，令他体温异常升高。",
+            "一名银蓝色长发的男子从水下宫殿中出现，下半身连接着暗红与银蓝交错的触手。他停在断水剑锋前，没有继续靠近。",
+            "“十八年不见，大师兄还是这么不肯示弱。你的手都在发抖了。”",
+            "叶清寒强压火息，冷冷问：你是谁？"
+          ];
+          return [
+            "叶清寒从昏迷中醒来，发现自己被数道水藤固定在湖底石柱上，双手束在身后，断水则被放在不远处。",
+            "一个银蓝色长发的男子背对着他，下半身连接着数条巨大的触手。一条较细的触手卷着银铃，正在轻轻晃动。",
+            "“十八年了。大师兄，你肯定忘了我吧。”",
+            "他举起银铃：这是十八年前我送给你的。你当着我的面把它扔进雪里。今日，是我亲手替你戴回去的。"
+          ];
+        },
+        choices: s => [
+          { label: "“谢临渊？”", act: st => { st.thirdChoice = "recognize"; st.trust += 2; st.node = "past"; } },
+          { label: "“不认识。”", act: st => { st.thirdChoice = "deny"; st.trust -= 2; st.node = "past"; } },
+          { label: "“湖边呼救的少年是你？”", act: st => { st.thirdChoice = "bait"; st.clue = true; st.node = "past"; } },
+          ...(s.weapon ? [{ label: "趁机攻击谢临渊", act: st => { st.thirdChoice = "strike"; st.weapon = false; st.bound = true; st.trust -= 2; st.node = "past"; } }] : [])
+        ]
+      },
+      past: {
+        step: 4,
+        chapter: "十八年前",
+        title: "雪夜告白",
+        text: s => {
+          const intro = s.thirdChoice === "recognize"
+            ? "叶清寒叫出了他的名字。谢临渊眼中短暂浮现笑意，解开了一部分束缚，邀请他亲自查看银铃中的记忆。"
+            : s.thirdChoice === "deny"
+              ? "谢临渊眼中的期待一点点消失。他把银铃按进叶清寒掌心，旧日画面强行涌入识海。"
+              : s.thirdChoice === "strike"
+                ? "断水割开触手，却被更多触手缠住。谢临渊夺走武器，以妖力震断护腕中暗藏的符箓。鲜血落在银铃上，意外唤醒了其中的记忆。"
+                : "谢临渊承认少年、脚印、令牌和求救声全是诱饵。他只想看看，叶清寒是否仍会为陌生人踏入危险。随后，银铃映出了十八年前的雪夜。";
+          return [
+            intro,
+            "那时，谢临渊是问剑宗最年轻的内门弟子。叶清寒亲自教他练剑、替他疗伤，也曾在他受罚时为他求情。长久相处中，谢临渊的敬慕逐渐变成爱意。",
+            "雪夜梅树下，谢临渊将银铃系在断水的剑穗上：大师兄，我心悦你。不是师弟对师兄的敬慕，是想与你结为道侣的那种喜欢。",
+            "叶清寒无法回应，也认为只有彻底斩断联系才能让他死心。第二日，他以首席弟子的身份将谢临渊逐出宗门。",
+            "谢临渊从此投入邪道，与沉月湖底妖物融合。如今他问：大师兄，你可曾后悔过？"
+          ];
+        },
+        choices: [
+          { label: "“没有。”", act: s => { s.fourthChoice = "no_regret"; s.bound = true; s.trust -= 2; s.node = "purpose"; } },
+          { label: "“我当年的手段确实过重。”", act: s => { s.fourthChoice = "apology"; s.trust += 1; s.node = "purpose"; } },
+          { label: "“我不喜欢你，却从未恨过你。”", act: s => { s.fourthChoice = "not_hate"; s.trust += 2; s.node = "purpose"; } },
+          { label: "保持沉默", act: s => { s.fourthChoice = "silence"; s.node = "purpose"; } }
+        ]
+      },
+      purpose: {
+        step: 5,
+        chapter: "谢临渊的目的",
+        title: "无法离开的牢笼",
+        text: s => {
+          const reaction = s.fourthChoice === "no_regret"
+            ? "谢临渊平静地笑了，随后封住叶清寒的经脉：既然你不后悔，我也不必再顾念当年的情分。"
+            : s.fourthChoice === "apology"
+              ? "谢临渊的束缚悄然放松，却冷声说道：我不要你的愧疚，更不需要你的可怜。"
+              : s.fourthChoice === "not_hate"
+                ? "谢临渊怔了很久，叶清寒经脉上的妖力慢慢松懈：既然不恨我，当年为何连留在你身边都不肯？"
+                : "叶清寒始终沉默。谢临渊无法判断那份沉默究竟是愧疚、厌恶，还是毫不在意。";
+          return [
+            reaction,
+            "谢临渊坦言，湖边少年、银铃和此次历练全是他布下的局。问剑宗让叶清寒寻找的水灵珠，正是他体内的妖丹。",
+            "“他们以为你是来杀我的。其实，是我让他们亲手把你送到我面前。”",
+            "叶清寒问他想要什么。谢临渊望着他，回答得毫不犹豫。",
+            "“你。我要你留在这里，直到你的眼中再也没有问剑宗，只剩下我。”"
+          ];
+        },
+        choices: [
+          { label: "“放开我。”", act: s => { s.route = "A"; s.node = "route_a6"; } },
+          { label: "“即使困住我，也得不到我的心。”", act: s => { s.route = "B"; s.node = "route_b6"; } },
+          { label: "“你想如何让我爱你？”", act: s => { s.route = "C"; s.node = "route_c6"; } },
+          { label: "假装答应他", act: s => { s.route = "D"; s.node = "route_d6"; } }
+        ]
+      },
+      route_a6: {
+        step: 6, chapter: "A路线 · 逃亡对抗", title: "水牢",
+        text: () => [
+          "第一次逃跑失败后，叶清寒被关进沉月宫最深处的水牢。四周没有墙壁，根本无法逃脱",
+          "“大师兄，你可以继续逃。你逃一次，我便抓你一次。”",
+          "叶清寒冷冷看着他：总有一次，你会抓不住我。"
+        ],
+        choices: s => [
+          { label: "强行破坏水牢", disabled: !s.weapon && s.bound, act: st => { st.subRoute = "a_force"; st.injured = true; st.node = "route_a7"; } },
+          { label: "利用银铃干扰谢临渊", act: st => { st.subRoute = "a_bell"; st.clue = true; st.node = "route_a7"; } },
+          { label: "假装伤势发作，挟持谢临渊", act: st => { st.subRoute = "a_feign"; st.trust -= 1; st.node = "route_a7"; } },
+          { label: "暂时不逃，偷听湖中侍从", act: st => { st.subRoute = "a_listen"; st.clue = true; st.node = "route_a7"; } }
+        ]
+      },
+      route_a7: {
+        step: 7, chapter: "A路线 · 第七次选择", title: "隐藏出口",
+        text: s => {
+          const result = {
+            a_force: "叶清寒强行撕开水牢，伤势进一步加重。谢临渊亲自追来，两人在沉月宫通道中展开追逐。",
+            a_bell: "叶清寒用银铃在宫殿另一端制造响声，避开第一次追捕，也确认银铃既是钥匙，也是追踪印记。",
+            a_feign: "谢临渊明知可能有诈，仍进入水牢查看伤势。叶清寒趁机以剑抵住他的妖丹，逼问出口位置。",
+            a_listen: "叶清寒听见谢临渊拒绝使用忘情蛊：若抹去记忆，留下的便不再是叶清寒。他要的是清醒的选择。"
+          }[s.subRoute];
+          return [result, "叶清寒最终来到废弃通道。出口旁的记忆石重现了十八年前的戒律堂：长老原本准备废去谢临渊修为，叶清寒却主动承担罪责，只请求保住他的性命。", "谢临渊从不知道这件事。就在此时，通道开始坍塌，他也已经追来。"];
+        },
+        choices: [
+          { label: "立刻穿过出口", act: s => { s.routeEnding = "出口拒绝了强闯者。沉月印将叶清寒重新拖回湖底，但他已经记住了出口位置。"; s.node = "current_end"; } },
+          { label: "带走记忆石，让谢临渊看清真相", act: s => { s.trust += 2; s.routeEnding = "谢临渊看见叶清寒当年保住自己性命的真相，第一次无法再用单纯的恨意解释过去。"; s.node = "current_end"; } },
+          { label: "毁掉记忆石，不再纠缠过去", act: s => { s.trust -= 2; s.routeEnding = "记忆石化为碎片，误会进一步加深。两人之间只剩下一场迟早到来的正面对决。"; s.node = "current_end"; } },
+          { label: "通道坍塌时救下谢临渊", act: s => { s.trust += 3; s.routeEnding = "叶清寒替谢临渊挡下问剑宗剑气：我想离开，不代表我想让你死。谢临渊的执念第一次出现裂缝。"; s.node = "current_end"; } }
+        ]
+      },
+      route_b6: {
+        step: 6, chapter: "B路线 · 漫长囚禁", title: "沉月印",
+        text: () => [
+          "谢临渊在叶清寒手腕上留下沉月印。他没有锁住房门，也没有夺走断水，叶清寒却无法越过湖边那棵枯树。",
+          "“你不喜欢我碰你，我可以忍。你不想与我说话，我也可以等。”",
+          "“但你不能离开。”"
+        ],
+        choices: [
+          { label: "拒绝他准备的一切", act: s => { s.subRoute = "b_refuse"; s.injured = true; s.node = "route_b7"; } },
+          { label: "与谢临渊约法三章", act: s => { s.subRoute = "b_rules"; s.trust += 1; s.node = "route_b7"; } },
+          { label: "询问他这十八年的经历", act: s => { s.subRoute = "b_past"; s.trust += 2; s.node = "route_b7"; } },
+          { label: "暗中研究沉月印", act: s => { s.subRoute = "b_mark"; s.clue = true; s.node = "route_b7"; } }
+        ]
+      },
+      route_b7: {
+        step: 7, chapter: "B路线 · 第七次选择", title: "湖底火潮",
+        text: s => {
+          const result = {
+            b_refuse: "叶清寒拒绝茶水和丹药，最终因伤势与火息昏倒。谢临渊强行替他稳住经脉，却没有趁机控制神智。",
+            b_rules: "两人约定不得封锁神智、不得擅入房间。谢临渊唯独拒绝让他与外界自由联系，危险的共同生活由此开始。",
+            b_past: "谢临渊带他看过十八年来的旧物，也坦言自己曾被邪修利用。每一次濒死时，他想的都是回来问叶清寒有没有后悔。",
+            b_mark: "叶清寒发现沉月印与谢临渊妖丹相连。强行毁印会重伤对方，只有谢临渊心甘情愿收回，出口才会真正开启。"
+          }[s.subRoute];
+          return [result, "第三日，湖底火潮爆发。为了不在失控时伤害叶清寒，谢临渊把自己锁进密室。可沉月印与妖丹相连，他遭受反噬时，叶清寒也感受到灼痛。", "密室中的谢临渊已经被地火吞没。此刻，他毫无反抗之力。"];
+        },
+        choices: [
+          { label: "帮助谢临渊压制地火", act: s => { s.trust += 3; s.routeEnding = "叶清寒以寒霜剑气平息火潮：救你与原谅你，是两回事。谢临渊第一次意识到，保护并不等于占有。"; s.node = "current_end"; } },
+          { label: "趁机寻找解除沉月印的方法", act: s => { s.clue = true; s.routeEnding = "叶清寒确认，离开沉月湖的真正办法不是杀死谢临渊，而是让他主动放手。"; s.node = "current_end"; } },
+          { label: "趁他虚弱，夺取妖丹", act: s => { s.trust -= 3; s.routeEnding = "断水抵在谢临渊心口。只要再进一寸，沉月印和等待了十八年的故人都会消失。"; s.node = "current_end"; } },
+          { label: "守在密室外，等他自己恢复", act: s => { s.trust += 2; s.routeEnding = "谢临渊打开石门时，叶清寒仍坐在门外。两人都没有说明，这份无言守候究竟意味着什么。"; s.node = "current_end"; } }
+        ]
+      },
+      route_c6: {
+        step: 6, chapter: "C路线 · 旧日幻境", title: "重回问剑宗",
+        text: () => [
+          "沉月宫化为十八年前的问剑宗。练剑场铺着薄雪，梅花落在石阶上。谢临渊也恢复成从前的模样，抱着木剑站在叶清寒面前。",
+          "“大师兄，今日该教我断水剑法第三式了。”",
+          "叶清寒知道这里是幻境，可一切都过于真实。"
+        ],
+        choices: [
+          { label: "像过去一样教他练剑", act: s => { s.subRoute = "c_train"; s.trust += 1; s.node = "route_c7"; } },
+          { label: "直接询问幻境规则", act: s => { s.subRoute = "c_rules"; s.clue = true; s.node = "route_c7"; } },
+          { label: "寻找幻境中的破绽", act: s => { s.subRoute = "c_flaw"; s.clue = true; s.node = "route_c7"; } },
+          { label: "故意改变过去，更严厉地保护他", act: s => { s.subRoute = "c_change"; s.trust += 2; s.node = "route_c7"; } }
+        ]
+      },
+      route_c7: {
+        step: 7, chapter: "C路线 · 第七次选择", title: "雪夜重演",
+        text: s => {
+          const result = {
+            c_train: "叶清寒重新教他断水剑法第三式。谢临渊故意做错动作，只想知道大师兄是否还愿意像过去一样靠近自己。",
+            c_rules: "谢临渊坦言，只有重新经历过去，给出一个与十八年前不同的答案，幻境才会结束。",
+            c_flaw: "叶清寒发现所有景物都来自谢临渊的记忆。房中书籍排列错误，师尊的声音也很模糊——谢临渊无法读取他的内心。",
+            c_change: "叶清寒比真实过去更加严厉地惩罚了欺负谢临渊的弟子。可当谢临渊问一切是否会因此改变，他只回答：过去不能重来。"
+          }[s.subRoute];
+          return [result, "时间再次来到十八年前的雪夜。梅树下，年轻的谢临渊把银铃系在断水的剑穗上。", "“大师兄，我心悦你。不是师弟对师兄的敬慕，是想与你结为道侣的那种喜欢。”", "这一次，他等待叶清寒重新作答。"]; 
+        },
+        choices: [
+          { label: "仍然拒绝，却不再将他逐出宗门", act: s => { s.trust += 1; s.routeEnding = "谢临渊再次被拒绝，却第一次得到尊重而非驱逐。这场迟到了十八年的告别，或许也是重新开始。"; s.node = "current_end"; } },
+          { label: "说出戒律堂原本要废去他修为的真相", act: s => { s.trust += 2; s.routeEnding = "单纯的恨意随幻境一同崩塌。谢临渊终于知道，叶清寒当年的绝情也曾保住他的性命。"; s.node = "current_end"; } },
+          { label: "在幻境中接受他的告白", act: s => { s.routeEnding = s.trust >= 3 ? "叶清寒收下银铃。谢临渊不敢相信这份迟来的回答，开始追问它究竟是真心，还是逃离幻境的代价。" : "叶清寒说出“好”。可谢临渊没有沉溺其中：你是因为爱我才答应，还是为了离开？"; s.node = "current_end"; } },
+          { label: "拒绝回答，一剑击碎幻境", act: s => { s.routeEnding = "叶清寒斩断梅树：你要的是现在的我，便不要躲在十八年前逼我回答。两人终于不得不面对现实。"; s.node = "current_end"; } }
+        ]
+      },
+      route_d6: {
+        step: 6, chapter: "D路线 · 互相欺骗", title: "危险的自由",
+        text: () => [
+          "谢临渊解开束缚，将断水还给叶清寒。他知道叶清寒在假装妥协，却依然允许他在沉月宫中自由行动。",
+          "“我知道你想骗我。不过没关系。”",
+          "“只要你还在这里，我愿意陪你演下去。”"
+        ],
+        choices: [
+          { label: "假装接受谢临渊的照顾", act: s => { s.subRoute = "d_care"; s.trust += 1; s.node = "route_d7"; } },
+          { label: "主动谈起十八年前的往事", act: s => { s.subRoute = "d_info"; s.clue = true; s.node = "route_d7"; } },
+          { label: "暗中在他的妖丹附近留下剑印", act: s => { s.subRoute = "d_mark"; s.trust -= 1; s.node = "route_d7"; } },
+          { label: "提出暂时合作，共同欺骗问剑宗", act: s => { s.subRoute = "d_alliance"; s.trust += 2; s.node = "route_d7"; } }
+        ]
+      },
+      route_d7: {
+        step: 7, chapter: "D路线 · 第七次选择", title: "假出口",
+        text: s => {
+          const result = {
+            d_care: "叶清寒不再拒绝丹药与茶水。谢临渊明知态度转变可疑，仍允许他进入藏着出口法阵的寝殿。",
+            d_info: "谢临渊带他进入保存旧物的房间。叶清寒在那里看见了出口地图，也看见对方十八年来从未放下的银铃。",
+            d_mark: "叶清寒趁谢临渊压制火息时，在妖丹附近留下断水剑印。谢临渊似乎没有察觉，也可能只是故意允许。",
+            d_alliance: "两人暂时拥有同一个敌人。他们约定利用沉月湖反过来欺骗问剑宗，却都没有真正交出自己的底牌。"
+          }[s.subRoute];
+          return [result, "数日后，沉月宫出口突然开启。师尊站在白雾中向叶清寒伸手：清寒，过来，为师带你回去。", "叶清寒很快发现，这并不是真正的出口，而是谢临渊准备的试探。他想知道一旦获得机会，叶清寒是否仍会毫不犹豫地离开。"];
+        },
+        choices: [
+          { label: "假装没有识破，靠近后斩碎幻象", act: s => { s.trust += 1; s.routeEnding = "幻象后的谢临渊被迫现身。叶清寒证明自己没有真正逃走，也让他看见大师兄远比想象中难以控制。"; s.node = "current_end"; } },
+          { label: "明知是假，依然尝试离开", act: s => { s.trust -= 3; s.routeEnding = "白雾将叶清寒送回原地。谢临渊确认他一直在欺骗自己，所有温和的试探从此结束。"; s.node = "current_end"; } },
+          { label: "留在原地，要求谢临渊停止试探", act: s => { s.trust += 2; s.routeEnding = "谢临渊从白雾后现身：因为我总会忍不住相信。两人第一次停止表演，进行真正的谈话。"; s.node = "current_end"; } },
+          { label: "利用假出口发动剑印，反过来挟持他", act: s => { s.routeEnding = s.subRoute === "d_mark" ? "剑印成功封住妖力。断水架上谢临渊颈边，双方的胜负在这一刻彻底逆转。" : "没有预先留下剑印，偷袭被谢临渊识破。断水再次落入他的手中，叶清寒也暴露了全部计划。"; s.node = "current_end"; } }
+        ]
+      },
+      current_end: {
+        step: 8, chapter: "第八次选择 · 宗门攻湖", title: "金色剑阵",
+        text: s => {
+          const routeEcho = {
+            A: "一路追逐与对抗之后，谢临渊仍挡在叶清寒与出口之间。可当湖面被剑阵照亮时，他第一反应却是用触手护住叶清寒。",
+            B: "沉月印同时灼烧两人的手腕。叶清寒终于明白，宗门的剑阵会沿着印记找到谢临渊，也会将自己一并困死在湖底。",
+            C: "旧日幻境如碎雪般散尽。谢临渊还没等到叶清寒真正的答案，问剑宗的金色剑光已经穿透湖水。",
+            D: "两人精心维持的试探被剑阵打断。谢临渊看向叶清寒，像是在等待这场互相欺骗最后会倒向哪一边。"
+          }[s.route];
+          return [s.routeEnding, routeEcho, "数十柄灵剑悬在沉月湖上空。师尊的声音穿透水幕：清寒，退后。为师今日诛杀邪物，带你回宗。", "谢临渊没有看向剑阵，只问叶清寒：大师兄，这一次，你还会选择他们吗？"];
+        },
+        choices: [
+          { label: "趁剑阵打开缺口，独自逃走", act: s => { s.sectChoice = "escape"; s.trust -= 2; s.node = "lake_nine"; } },
+          { label: "替谢临渊挡下第一道剑光", act: s => { s.sectChoice = "protect"; s.trust += 3; s.injured = true; s.node = "lake_nine"; } },
+          { label: "要求师尊停手，先与宗门谈判", act: s => { s.sectChoice = "parley"; s.clue = true; s.node = "lake_nine"; } },
+          { label: "假意服从宗门，等待双方露出破绽", act: s => { s.sectChoice = "scheme"; s.node = "lake_nine"; } }
+        ]
+      },
+      lake_nine: {
+        step: 9, chapter: "第九次选择", title: "锁妖阵下",
+        text: s => {
+          const opening = {
+            escape: "叶清寒冲向剑阵撕开的缺口，手腕上的沉月印却骤然收紧。谢临渊没有立即抓他回来，只在身后问：你果然还是要走？迟疑的一瞬，缺口已经被新的剑光封死。",
+            protect: "叶清寒横剑挡在谢临渊身前。剑光震裂断水剑身上的薄冰，也在他肩头留下深可见骨的伤口。谢临渊接住他，十八年来第一次忘了怨恨，只剩下慌乱。",
+            parley: "叶清寒站在双方之间，要求师尊说明水灵珠的真正用途。师尊沉默片刻，终于承认宗门想用谢临渊的妖丹修补幻境核心。所谓历练，从一开始便是一场猎杀。",
+            scheme: "叶清寒表面听令，将断水指向谢临渊。只有他自己知道，剑锋真正对准的是藏在湖心的阵眼。谢临渊看穿了计划，却故意配合着后退。"
+          }[s.sectChoice];
+          return [opening, "锁妖阵完全落下，沉月宫的廊柱接连崩裂。谢临渊的妖力受到压制，半边身体重新显出人形。", "湖底阵眼中浮出一柄黑色短剑。它能暂时控制谢临渊，也能反过来毁掉宗门剑阵，但使用者会被邪气侵蚀。"];
+        },
+        choices: [
+          { label: "毁掉黑色短剑，拒绝控制谢临渊", act: s => { s.truthChoice = "destroy"; s.trust += 2; s.node = "lake_ten"; } },
+          { label: "以短剑控制谢临渊，命令他停止反抗", act: s => { s.truthChoice = "control"; s.trust -= 3; s.bound = false; s.node = "lake_ten"; } },
+          { label: "将短剑刺入阵眼，反击问剑宗", act: s => { s.truthChoice = "counter"; s.clue = true; s.node = "lake_ten"; } },
+          { label: "把短剑交给谢临渊，让他自己决定", act: s => { s.truthChoice = "choice"; s.trust += 3; s.node = "lake_ten"; } }
+        ]
+      },
+      lake_ten: {
+        step: 10, chapter: "第十次选择", title: "戒律堂的真相",
+        text: s => {
+          const weaponResult = {
+            destroy: "叶清寒一剑斩碎短剑。失去控制邪物的机会，也意味着他不再把谢临渊当作可以处置的妖物。",
+            control: "短剑没入阵纹，谢临渊所有触手被迫伏在湖底。他仰头看着叶清寒，眼中最后一点期待也逐渐冷却。",
+            counter: "黑色短剑贯穿阵眼。宗门剑阵被地火反噬，湖面上的弟子纷纷后退，可邪气也沿着断水爬上叶清寒手臂。",
+            choice: "叶清寒把足以控制他的短剑交到谢临渊手中。谢临渊沉默良久，最终亲手将它折断：我想要你留下，却不需要你跪着留下。"
+          }[s.truthChoice];
+          return [weaponResult, "剑阵动摇时，一块藏在湖底多年的留影石被震出淤泥。石中保存着十八年前戒律堂的完整对话。", "长老原本准备废去谢临渊的修为。叶清寒提出将他逐出宗门，独自承担管教不严之责，才保住他的性命。", "谢临渊听完，声音低得几乎听不清：你救了我，却让我恨了你十八年。为什么从来不肯告诉我？"];
+        },
+        choices: [
+          { label: "“我以为让你恨我，你便能放下。”", act: s => { s.finalDecision = "confess"; s.trust += 2; s.node = "lake_eleven"; } },
+          { label: "“我做过的决定，无须向任何人解释。”", act: s => { s.finalDecision = "proud"; s.trust -= 2; s.node = "lake_eleven"; } },
+          { label: "“当年替你做主是我的错。”", act: s => { s.finalDecision = "apologize"; s.trust += 3; s.node = "lake_eleven"; } },
+          { label: "“过去稍后再谈，先一起活着离开。”", act: s => { s.finalDecision = "survive"; s.trust += 1; s.node = "lake_eleven"; } }
+        ]
+      },
+      lake_eleven: {
+        step: 11, chapter: "第十一次选择 · 最后一战", title: "沉月倾覆",
+        text: s => {
+          const reply = {
+            confess: "叶清寒承认，自己曾以为决绝才是最好的保护。谢临渊没有原谅，却终于明白那场驱逐并不源自厌恶。",
+            proud: "叶清寒仍不肯解释自己。谢临渊笑得苍白：大师兄总是如此，救人时不问别人愿不愿意，伤人时也不肯回头。",
+            apologize: "这是叶清寒第一次承认自己替谢临渊决定人生是错。谢临渊等了十八年，等来的却不是爱，而是一句迟到太久的道歉。",
+            survive: "叶清寒斩断坠落的廊柱，把谢临渊从阵心拉出。过去仍然横亘在两人之间，但至少这一刻，他们拥有同一个方向。"
+          }[s.finalDecision];
+          return [reply, "师尊亲自踏入湖底，启动锁妖阵最后一重。整座沉月湖开始蒸发，出口与妖丹之间只剩下一条不断崩塌的石桥。", "师尊命令叶清寒立即过桥。谢临渊则用最后的妖力撑住宫殿，对他说：走吧。这一次，我不抓你回来。", "叶清寒只有一次作出决定的机会。"];
+        },
+        choices: [
+          { label: "独自走过石桥，返回问剑宗", act: s => { s.endingName = "离湖"; s.node = "lake_twelve"; } },
+          { label: "停在桥上，要求谢临渊与自己一起走", act: s => { s.endingName = "同行"; s.node = "lake_twelve"; } },
+          { label: "转身与谢临渊并肩，斩断锁妖阵", act: s => { s.endingName = "并肩"; s.node = "lake_twelve"; } },
+          { label: "趁他虚弱刺破妖丹，完成宗门任务", act: s => { s.endingName = "斩情"; s.trust -= 5; s.node = "lake_twelve"; } }
+        ]
+      },
+      lake_twelve: {
+        step: 12, chapter: "第十二次选择 · 终局", title: "最后一声铃",
+        text: s => {
+          if (s.endingName === "斩情") return ["断水刺入妖丹。谢临渊没有反抗，只是看着叶清寒腰间那枚银铃。", "“原来这一次……你还是选择了他们。”", "湖水退去，水灵珠落入叶清寒掌心。问剑宗欢声雷动，可银铃从此再也没有响过。"]; 
+          if (s.endingName === "离湖") return s.trust >= 4
+            ? ["叶清寒独自走过石桥。谢临渊没有追赶，也没有收紧沉月印。", "走出幻境前，叶清寒摘下银铃，却没有丢弃，而是将它系回断水的剑穗上。", "三日后，沉月湖边重新响起脚步声。叶清寒站在枯树下：这一次，是我自己回来的。"]
+            : ["叶清寒踏上石桥，身后的沉月宫逐渐坍塌。谢临渊最终还是没有学会放手，沉月印在出口前骤然收紧。", "石桥断裂，叶清寒重新落回湖底。谢临渊接住他，低声说道：我给过你机会。", "湖面从此归于寂静，再没有人见过问剑宗的大师兄。"]; 
+          if (s.endingName === "同行") return s.trust >= 5 && s.truthChoice !== "control"
+            ? ["叶清寒停在桥心，向谢临渊伸出手：我不能答应现在便爱你，但可以给你一次重新认识我的机会。", "谢临渊最终收回沉月印，舍弃半身妖力，第一次凭自己的意愿走出湖底。", "两人没有回问剑宗。他们沿着山路并肩而行，银铃在晨风中轻响。"]
+            : ["叶清寒要求谢临渊同行，可经历过控制与欺骗后，谢临渊已经无法相信这份邀请。", "他毁掉石桥，将叶清寒与自己一起留在湖底：既然分不清真假，那便谁也不要走。", "沉月湖重新封闭，爱与恨都被困在没有尽头的水下。"]; 
+          return s.sectChoice === "protect" || s.truthChoice === "counter" || s.truthChoice === "choice"
+            ? ["叶清寒转身与谢临渊并肩。断水斩断阵纹，触手则缠住坠落的剑光。", "锁妖阵破碎，问剑宗被迫退出幻境。谢临渊获得自由，却没有再用沉月印束缚叶清寒。", "出口重新开启时，叶清寒没有立刻离开。两人约定：等这一湖风波平息，再由叶清寒亲自决定去留。"]
+            : ["叶清寒与谢临渊共同斩断阵法，却因准备不足引爆了湖底地火。", "谢临渊用身体护住叶清寒，妖丹也因此碎裂。最后一刻，他将叶清寒送出湖面。", "叶清寒活着回到岸边，手中只剩一枚温热的银铃。"]; 
+        },
+        choices: s => {
+          const endings = {
+            斩情: "结局 · 斩情",
+            离湖: s.trust >= 4 ? "结局 · 归来" : "结局 · 囚月",
+            同行: s.trust >= 5 && s.truthChoice !== "control" ? "结局 · 同行" : "结局 · 共沉",
+            并肩: (s.sectChoice === "protect" || s.truthChoice === "counter" || s.truthChoice === "choice") ? "结局 · 湖月同生" : "结局 · 铃断"
+          };
+          s.routeEnding = endings[s.endingName];
+          return [];
+        }
+      }
+    };
+
+    const routeNames = { A: "逃亡对抗", B: "漫长囚禁", C: "旧日幻境", D: "互相欺骗" };
+
+    function updateStatus() {
+      const parts = ["角色：叶清寒"];
+      if (state.injured) parts.push("肩背受伤");
+      if (state.fire) parts.push("火息侵体");
+      if (!state.weapon) parts.push("断水被夺");
+      if (state.bound) parts.push("行动受限");
+      if (state.clue) parts.push("掌握线索");
+      if (state.route) parts.push(`路线：${routeNames[state.route]}`);
+      $("status").innerHTML = parts.map((p, i) => `<span class="${i === parts.length - 1 && state.route ? "route" : ""}">${p}</span>`).join("");
+    }
+
+    function renderGame() {
+      const node = nodes[state.node];
+      if (!node) return;
+      const lines = typeof node.text === "function" ? node.text(state) : node.text;
+      const choices = typeof node.choices === "function" ? node.choices(state) : node.choices;
+      $("chapter-line").textContent = node.chapter;
+      $("story-title").textContent = node.title;
+      $("story-text").innerHTML = textHtml(lines);
+      $("progress").style.width = `${Math.min(100, (node.step / 12) * 100)}%`;
+      $("choice-label").textContent = choices.length ? `第 ${node.step} 次选择` : "本段故事已完成";
+      $("choices").innerHTML = "";
+      choices.forEach((choice, index) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice";
+        btn.disabled = Boolean(choice.disabled);
+        btn.innerHTML = `<span class="choice-key">${String.fromCharCode(65 + index)}</span><span>${choice.label}${choice.disabled ? "（当前状态不可用）" : ""}</span><span class="choice-arrow">→</span>`;
+        btn.addEventListener("click", () => choose(choice));
+        $("choices").appendChild(btn);
+      });
+      if (!choices.length) {
+        const ending = document.createElement("div");
+        ending.className = "ending";
+        ending.innerHTML = `<div class="ending-mark">铃</div><h3>${state.routeEnding || "沉月湖篇完"}</h3><p>沉月湖篇已经结束。不同的前期路线、信任变化和关键决定，会使最后一声银铃通往不同结局。</p><div class="actions"><button class="btn primary" type="button" id="ending-restart">重新体验</button><button class="btn" type="button" id="ending-regions">返回地点选择</button></div>`;
+        $("choices").appendChild(ending);
+        $("ending-restart").addEventListener("click", restart);
+        $("ending-regions").addEventListener("click", () => showScreen("regions"));
+      }
+      updateStatus();
+      save();
+      showScreen("game");
+    }
+
+    function choose(choice) {
+      state.history.push(JSON.stringify({ ...state, history: [] }));
+      choice.act(state);
+      renderGame();
+    }
+
+    function goBack() {
+      const previous = state.history.pop();
+      if (!previous) return;
+      const remaining = [...state.history];
+      state = JSON.parse(previous);
+      state.history = remaining;
+      renderGame();
+    }
+
+    function restart() {
+      state = baseState();
+      localStorage.removeItem(SAVE_KEY);
+      $("continue-btn").hidden = true;
+      showScreen("characters");
+    }
+
+    $("start-btn").addEventListener("click", () => showScreen("characters"));
+    $("character-next").addEventListener("click", () => showScreen("regions"));
+    $("back-btn").addEventListener("click", goBack);
+    $("restart-btn").addEventListener("click", restart);
+
+    document.querySelectorAll("[data-region]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const region = btn.dataset.region;
+        if (region === "lake") {
+          state = baseState();
+          renderGame();
+        } else {
+          $("region-notice").textContent = region === "cave" ? "洞穴篇正在完善，当前请先体验沉月湖。" : "丛林篇正在完善，当前请先体验沉月湖。";
+        }
+      });
+    });
+
+    const stored = localStorage.getItem(SAVE_KEY);
+    if (stored) {
+      $("continue-btn").hidden = false;
+      $("continue-btn").addEventListener("click", () => {
+        try { state = JSON.parse(stored); } catch { state = baseState(); }
+        renderGame();
+      });
+    }
+  </script>
+</body>
+</html>
