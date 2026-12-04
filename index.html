@@ -227,6 +227,34 @@
     .character-card:hover:not(:disabled), .region-card:hover:not(:disabled) { transform: translateY(-4px); border-color: rgba(165, 226, 211, .55); }
     .character-card.selected { border-color: #aab0b8; background: linear-gradient(160deg, #222, #090909 78%); }
     .character-card:disabled { cursor: not-allowed; opacity: .46; }
+    .character-card.has-portrait {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      isolation: isolate;
+    }
+    .character-portrait,
+    .portrait-shade {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .character-portrait {
+      z-index: -2;
+      object-fit: cover;
+      object-position: center 24%;
+      filter: saturate(.38) brightness(.58) contrast(1.06) grayscale(.12);
+      opacity: .82;
+    }
+    .portrait-shade {
+      z-index: -1;
+      background:
+        linear-gradient(180deg, rgba(7,7,7,.08) 0%, rgba(7,7,7,.12) 35%, rgba(7,7,7,.86) 76%, #080808 100%),
+        linear-gradient(90deg, rgba(0,0,0,.26), transparent 48%, rgba(0,0,0,.18));
+    }
+    .character-card.has-portrait h3 { margin-top: 150px; }
     .character-card::after,
     .region-card::after {
       content: "";
@@ -390,8 +418,8 @@
       .cover-copy { margin-top: 20px; font-size: clamp(.78rem, 3.3vw, .92rem); line-height: 1.75; }
       .actions { margin-top: 22px; }
       .page-head { align-items: start; flex-direction: column; gap: 5px; padding: 8px 0 10px; flex: 0 0 auto; }
-      .page-head h2 { margin-top: 2px; font-size: clamp(1.35rem, 6vw, 1.8rem); }
-      .page-head p { text-align: left; line-height: 1.45; font-size: .75rem; }
+      .page-head h2 { margin-top: 2px; font-size: clamp(1.48rem, 6.4vw, 1.92rem); }
+      .page-head p { text-align: left; line-height: 1.5; font-size: .82rem; }
       #characters.active, #regions.active { display: flex; flex-direction: column; }
       .character-grid, .region-grid {
         display: flex;
@@ -413,8 +441,11 @@
         scroll-snap-align: center;
       }
       .character-mark { font-size: 2.8rem; }
-      .character-card h3, .region-card h3 { margin-top: 20px; font-size: 1.18rem; }
-      .character-card p, .region-card p { margin-top: 10px; line-height: 1.55; font-size: .82rem; }
+      .character-card h3, .region-card h3 { margin-top: 20px; font-size: 1.28rem; }
+      .character-card p, .region-card p { margin-top: 10px; line-height: 1.62; font-size: .88rem; }
+      .character-card.has-portrait h3 { margin-top: auto; }
+      .character-card.has-portrait { padding-top: 52%; }
+      .character-card.has-portrait .tag { font-size: .79rem; }
       #characters > .actions { flex: 0 0 auto; margin-top: 10px; }
       .notice { flex: 0 0 auto; min-height: 18px; margin-top: 5px; font-size: .74rem; }
       #game.active { display: block; }
@@ -442,7 +473,7 @@
         min-height: 0;
         margin-top: 10px;
         overflow: hidden;
-        font-size: clamp(.78rem, 3.6vw, .92rem);
+        font-size: clamp(.84rem, 3.75vw, .98rem);
         line-height: 1.72;
       }
       .story-text p + p { margin-top: 0; }
@@ -451,7 +482,7 @@
       .story-pager .btn { min-height: 34px; padding: 6px 12px; font-size: .75rem; }
       .choice-label { flex: 0 0 auto; margin-top: 7px; padding-top: 7px; font-size: .67rem; }
       .choices { flex: 0 0 auto; gap: 5px; margin-top: 6px; }
-      .choice { grid-template-columns: 22px 1fr; gap: 7px; min-height: 36px; padding: 7px 9px; font-size: clamp(.72rem, 3.25vw, .84rem); line-height: 1.35; }
+      .choice { grid-template-columns: 22px 1fr; gap: 7px; min-height: 36px; padding: 7px 9px; font-size: clamp(.76rem, 3.35vw, .88rem); line-height: 1.35; }
       .choice-arrow { display: none; }
       .ending { padding: 4px 0 0; }
       .ending-mark { font-size: 1.5rem; }
@@ -486,9 +517,10 @@
         <p>目前开放叶清寒视角。其他角色将在后续故事中解锁。</p>
       </header>
       <div class="character-grid">
-        <button class="character-card selected" data-character="叶清寒" type="button" aria-pressed="true">
+        <button class="character-card selected has-portrait" data-character="叶清寒" type="button" aria-pressed="true">
           <span class="state-label">可选择</span>
-          <div class="character-mark">寒</div>
+          <img class="character-portrait" src="assets/ye-qinghan.jpg" alt="叶清寒角色形象">
+          <span class="portrait-shade" aria-hidden="true"></span>
           <h3>叶清寒</h3>
           <p>问剑宗大师兄。剑术卓绝，性情冷淡，不轻易显露心绪。</p>
           <div class="tags"><span class="tag">高冷</span><span class="tag">貌美</span><span class="tag">断水</span></div>
